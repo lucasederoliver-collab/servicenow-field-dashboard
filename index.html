@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ServiceNow Field Service - Portal</title>
+  <style>
+    :root {
+      --bg: #f3f5f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --danger-bg: #fee2e2; --danger-fg: #991b1b;
+      --warn-bg: #fef3c7; --warn-fg: #92400e;
+      --ok-bg: #dcfce7; --ok-fg: #166534;
+      --info-bg: #dbeafe; --info-fg: #1e40af;
+      --neutral-bg: #f3f4f6; --neutral-fg: #4b5563;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+    }
+    .login-card h1 { margin: 0 0 6px; font-size: 20px; }
+    .login-card p { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    input[type="text"], input[type="password"], input[type="search"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+    button {
+      cursor: pointer;
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .btn-primary { width: 100%; background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-sec { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .btn-sec:hover { background: #f9fafb; }
+    .error { color: var(--danger-fg); background: var(--danger-bg); padding: 8px 10px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; display: none; }
+    .hidden { display: none !important; }
+
+    .app { max-width: 1320px; margin: 0 auto; padding: 20px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .topbar h1 { margin: 0; font-size: 22px; }
+    .meta { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .kpi .label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .kpi .val { font-size: 28px; font-weight: 700; margin-top: 4px; }
+    .kpi.danger .val { color: var(--danger-fg); }
+    .kpi.warn .val { color: var(--warn-fg); }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .panel h2 { margin: 0 0 12px; font-size: 15px; }
+    .bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px 18px; }
+    .bar-row { cursor: pointer; padding: 4px 6px; border-radius: 6px; }
+    .bar-row:hover { background: #f9fafb; }
+    .bar-row.active { background: #ecfdf5; outline: 1px solid var(--primary); }
+    .bar-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+    .bar-track { height: 8px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--primary); border-radius: 999px; }
+
+    .toolbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .toolbar input[type="search"] { margin: 0; flex: 1; min-width: 220px; }
+    .toolbar select { margin: 0; width: auto; min-width: 160px; }
+    .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; margin: 0; cursor: pointer; }
+    .count-info { font-size: 13px; color: var(--muted); margin-left: auto; }
+
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: auto;
+      max-height: 70vh;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: #f9fafb; font-weight: 600; position: sticky; top: 0; z-index: 1; }
+    tr:hover { background: #f9fafb; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .b-danger { background: var(--danger-bg); color: var(--danger-fg); }
+    .b-warn { background: var(--warn-bg); color: var(--warn-fg); }
+    .b-ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .b-info { background: var(--info-bg); color: var(--info-fg); }
+    .b-neutral { background: var(--neutral-bg); color: var(--neutral-fg); }
+  </style>
+</head>
+<body>
+  <div id="loginView" class="login-wrap">
+    <form id="loginForm" class="login-card">
+      <h1>ServiceNow - Field Service</h1>
+      <p>Informe suas credenciais para descriptografar os chamados.</p>
+      <div id="loginErr" class="error"></div>
+      <label for="user">Usuário</label>
+      <input id="user" type="text" autocomplete="username" required>
+      <label for="pass">Senha</label>
+      <input id="pass" type="password" autocomplete="current-password" required>
+      <button type="submit" class="btn-primary" id="btnLogin">Entrar</button>
+    </form>
+  </div>
+
+  <div id="appView" class="app hidden">
+    <div class="topbar">
+      <div>
+        <h1>Portal ServiceNow - Grupos Field Service</h1>
+        <div id="metaInfo" class="meta">Carregando...</div>
+      </div>
+      <div class="actions">
+        <button class="btn-sec" id="btnClear">Limpar filtros</button>
+        <button class="btn-sec" id="btnCsv">Baixar CSV</button>
+        <button class="btn-sec" id="btnReload">Atualizar</button>
+        <button class="btn-sec" id="btnLogout">Sair</button>
+      </div>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="panel">
+      <h2>Chamados em Aberto por Grupo (clique para filtrar)</h2>
+      <div class="bars" id="groupBars"></div>
+    </div>
+
+    <div class="toolbar">
+      <input id="searchInput" type="search" placeholder="Buscar por número, técnico, unidade ou descrição...">
+      <select id="groupFilter"><option value="TODOS">Todos os grupos</option></select>
+      <select id="statusFilter"><option value="TODOS">Todos os status</option></select>
+      <select id="typeFilter"><option value="TODOS">Todos os tipos</option></select>
+      <label class="chk"><input type="checkbox" id="onlyOpen" checked> Ocultar resolvidos</label>
+      <label class="chk"><input type="checkbox" id="onlyBreached"> Só SLA estourado</label>
+      <label class="chk"><input type="checkbox" id="onlyUnassigned"> Sem responsável</label>
+      <span id="countInfo" class="count-info"></span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Número</th>
+            <th>Tipo</th>
+            <th>Grupo</th>
+            <th>Responsável</th>
+            <th>Status</th>
+            <th>Prioridade</th>
+            <th>SLA</th>
+            <th>Restante</th>
+            <th>Descrição</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const b64ToBytes = (b64) => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    const closedStates = new Set(["resolvido", "encerrado", "cancelado", "closed", "resolved"]);
+    let currentData = null;
+    let filteredRows = [];
+
+    async function decryptPayload(username, password, enc) {
+      const encText = new TextEncoder().encode(username + ":" + password);
+      const baseKey = await crypto.subtle.importKey("raw", encText, "PBKDF2", false, ["deriveBits"]);
+      const bits = await crypto.subtle.deriveBits(
+        { name: "PBKDF2", salt: b64ToBytes(enc.salt), iterations: enc.iter, hash: "SHA-256" },
+        baseKey,
+        512
+      );
+      const derived = new Uint8Array(bits);
+      const aesKeyBytes = derived.slice(0, 32);
+      const hmacKeyBytes = derived.slice(32, 64);
+
+      const iv = b64ToBytes(enc.iv);
+      const ct = b64ToBytes(enc.ct);
+      const macInput = new Uint8Array(iv.length + ct.length);
+      macInput.set(iv, 0);
+      macInput.set(ct, iv.length);
+
+      const hmacKey = await crypto.subtle.importKey("raw", hmacKeyBytes, { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
+      const valid = await crypto.subtle.verify("HMAC", hmacKey, b64ToBytes(enc.hmac), macInput);
+      if (!valid) throw new Error("Usuário ou senha inválidos.");
+
+      const aesKey = await crypto.subtle.importKey("raw", aesKeyBytes, { name: "AES-CBC" }, false, ["decrypt"]);
+      const plainBuf = await crypto.subtle.decrypt({ name: "AES-CBC", iv }, aesKey, ct);
+      return JSON.parse(new TextDecoder().decode(plainBuf));
+    }
+
+    function populateSelect(id, values, allLabel) {
+      const sel = document.getElementById(id);
+      sel.innerHTML = `<option value="TODOS">${allLabel}</option>` +
+        values.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+    }
+
+    function renderDashboard(data) {
+      currentData = data;
+      const m = data.metadata || {};
+      document.getElementById("metaInfo").textContent =
+        `Extraído em: ${m.gerado_em || "-"} | Total ativo: ${m.total_chamados_ativos || 0} chamados`;
+
+      const kpiDefs = [
+        ["Em Aberto", m.em_aberto || 0, ""],
+        ["SLA Estourado", m.sla_estourado_em_aberto || 0, "danger"],
+        ["Sem Responsável", m.sem_responsavel_em_aberto || 0, "warn"],
+        ["Resolvidos (ativos)", m.resolvidos_aguardando_fechamento || 0, ""]
+      ];
+      document.getElementById("kpis").innerHTML = kpiDefs
+        .map(([l, v, cls]) => `<div class="kpi ${cls}"><div class="label">${l}</div><div class="val">${v}</div></div>`)
+        .join("");
+
+      const chamados = data.chamados || [];
+      populateSelect("groupFilter", [...new Set(chamados.map(c => c.grupo))].sort(), "Todos os grupos");
+      populateSelect("statusFilter", [...new Set(chamados.map(c => c.status))].sort(), "Todos os status");
+      populateSelect("typeFilter", [...new Set(chamados.map(c => c.tipo))].sort(), "Todos os tipos");
+
+      renderGroupBars();
+      renderRows();
+    }
+
+    function renderGroupBars() {
+      const grupos = (currentData.resumo && currentData.resumo.por_grupo_em_aberto) || [];
+      const maxVal = Math.max(1, ...grupos.map(g => g.quantidade));
+      const activeGroup = document.getElementById("groupFilter").value;
+      document.getElementById("groupBars").innerHTML = grupos.map(g => {
+        const pct = Math.round((g.quantidade / maxVal) * 100);
+        const label = g.grupo.replace("Field Fornec - ", "");
+        const activeCls = activeGroup === g.grupo ? "active" : "";
+        return `
+          <div class="bar-row ${activeCls}" data-group="${esc(g.grupo)}">
+            <div class="bar-head"><span>${esc(label)}</span><strong>${g.quantidade}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </div>`;
+      }).join("");
+
+      document.querySelectorAll(".bar-row").forEach(el => {
+        el.addEventListener("click", () => {
+          const grp = el.getAttribute("data-group");
+          const sel = document.getElementById("groupFilter");
+          sel.value = (sel.value === grp) ? "TODOS" : grp;
+          renderGroupBars();
+          renderRows();
+        });
+      });
+    }
+
+    function slaBadge(c) {
+      if (c.sla_estourado) return `<span class="badge b-danger">ESTOURADO (${Number(c.sla_percentual || 0).toFixed(0)}%)</span>`;
+      const p = Number(c.sla_percentual || 0);
+      if (p >= 80) return `<span class="badge b-warn">${p.toFixed(0)}%</span>`;
+      return `<span class="badge b-ok">${p.toFixed(0)}%</span>`;
+    }
+
+    function renderRows() {
+      if (!currentData) return;
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const grp = document.getElementById("groupFilter").value;
+      const st = document.getElementById("statusFilter").value;
+      const tp = document.getElementById("typeFilter").value;
+      const onlyOpen = document.getElementById("onlyOpen").checked;
+      const onlyBreached = document.getElementById("onlyBreached").checked;
+      const onlyUnassigned = document.getElementById("onlyUnassigned").checked;
+
+      filteredRows = (currentData.chamados || []).filter(c => {
+        if (onlyOpen && closedStates.has((c.status || "").trim().toLowerCase())) return false;
+        if (onlyBreached && !c.sla_estourado) return false;
+        if (onlyUnassigned && c.responsavel !== "Sem responsável") return false;
+        if (grp !== "TODOS" && c.grupo !== grp) return false;
+        if (st !== "TODOS" && c.status !== st) return false;
+        if (tp !== "TODOS" && c.tipo !== tp) return false;
+        if (q) {
+          const hay = `${c.numero} ${c.grupo} ${c.responsavel} ${c.unidade} ${c.descricao}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("countInfo").textContent = `${filteredRows.length} chamados exibidos`;
+      document.getElementById("tbody").innerHTML = filteredRows.map(c => `
+        <tr>
+          <td><strong>${esc(c.numero)}</strong></td>
+          <td>${esc(c.tipo)}</td>
+          <td>${esc(c.grupo.replace("Field Fornec - ", ""))}</td>
+          <td>${c.responsavel === "Sem responsável" ? '<span class="badge b-warn">Sem responsável</span>' : esc(c.responsavel)}</td>
+          <td><span class="badge b-neutral">${esc(c.status)}</span></td>
+          <td>${esc(c.prioridade)}</td>
+          <td>${slaBadge(c)}</td>
+          <td>${esc(c.sla_tempo_restante || "-")}</td>
+          <td>${esc(c.descricao)}</td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("loginErr");
+      const btn = document.getElementById("btnLogin");
+      errEl.style.display = "none";
+      btn.disabled = true;
+      btn.textContent = "Verificando...";
+      try {
+        const res = await fetch("dados_servicenow.enc.json?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("Falha ao carregar dados criptografados.");
+        const enc = await res.json();
+        const u = document.getElementById("user").value.trim();
+        const p = document.getElementById("pass").value;
+        const data = await decryptPayload(u, p, enc);
+        document.getElementById("loginView").classList.add("hidden");
+        document.getElementById("appView").classList.remove("hidden");
+        renderDashboard(data);
+      } catch (err) {
+        errEl.textContent = err.message || "Falha no login.";
+        errEl.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Entrar";
+      }
+    });
+
+    ["searchInput", "groupFilter", "statusFilter", "typeFilter", "onlyOpen", "onlyBreached", "onlyUnassigned"].forEach(id => {
+      document.getElementById(id).addEventListener(id === "searchInput" ? "input" : "change", () => {
+        if (id === "groupFilter") renderGroupBars();
+        renderRows();
+      });
+    });
+
+    document.getElementById("btnClear").addEventListener("click", () => {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("groupFilter").value = "TODOS";
+      document.getElementById("statusFilter").value = "TODOS";
+      document.getElementById("typeFilter").value = "TODOS";
+      document.getElementById("onlyOpen").checked = true;
+      document.getElementById("onlyBreached").checked = false;
+      document.getElementById("onlyUnassigned").checked = false;
+      renderGroupBars();
+      renderRows();
+    });
+
+    document.getElementById("btnReload").addEventListener("click", () => location.reload());
+    document.getElementById("btnLogout").addEventListener("click", () => {
+      currentData = null;
+      document.getElementById("pass").value = "";
+      document.getElementById("appView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+    });
+
+    document.getElementById("btnCsv").addEventListener("click", () => {
+      if (!filteredRows.length) return;
+      const header = ["numero","tipo","grupo","responsavel","status","prioridade","sla_estourado","sla_percentual","sla_tempo_restante","descricao"];
+      const lines = [header.join(";")].concat(
+        filteredRows.map(r => header.map(k => `"${String(r[k] ?? "").replace(/"/g,'""')}"`).join(";"))
+      );
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "servicenow_field_service.csv";
+      a.click();
+    });
+  </script>
+</body>
+</html>
