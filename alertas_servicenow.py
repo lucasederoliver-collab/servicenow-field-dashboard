@@ -10,6 +10,7 @@ Suporta:
 from __future__ import annotations
 
 import datetime as dt
+import html
 import json
 import os
 import re
@@ -70,34 +71,46 @@ def _send_teams(webhook_url: str, text: str) -> None:
 
 
 def format_alert_message(ticket: dict, rem_min: float, urgent: bool) -> str:
-    prefix = "🚨 URGENTE (< 15 min)" if urgent else "⏰ ALERTA SLA (< 2h)"
+    prefix = "🚨 <b>URGENTE (&lt; 15 min)</b>" if urgent else "⏰ <b>ALERTA SLA (&lt; 2h)</b>"
     mins = max(0, int(round(rem_min)))
-    grp = ticket["grupo"].replace("Field Fornec - ", "")
+    grp = html.escape(" ".join(ticket.get("grupo", "").split()).replace("Field Fornec - ", ""))
+    num = html.escape(str(ticket.get("numero", "")))
+    tipo = html.escape(str(ticket.get("tipo", "")))
+    resp = html.escape(str(ticket.get("responsavel", "")))
+    rem_str = html.escape(str(ticket.get("sla_tempo_restante", "")))
+    desc = html.escape(str(ticket.get("descricao", "")))
     return (
         f"{prefix}\n"
-        f"Chamado: {ticket['numero']} ({ticket['tipo']})\n"
-        f"Técnico: {ticket['responsavel']}\n"
-        f"Grupo: {grp}\n"
-        f"SLA restante: {ticket['sla_tempo_restante']} (~{mins} min)\n"
-        f"Descrição: {ticket['descricao']}"
+        f"<b>Chamado:</b> {num} ({tipo})\n"
+        f"<b>Técnico:</b> {resp}\n"
+        f"<b>Grupo:</b> {grp}\n"
+        f"<b>SLA restante:</b> {rem_str} (~{mins} min)\n"
+        f"<b>Descrição:</b> {desc}"
     )
+
+
+def _normalize_group(name: str) -> str:
+    return " ".join(str(name or "").split()).strip().lower()
 
 
 def evaluate_and_send_alerts(
     chamados: list[dict],
     state_path: Path = Path("alertas_enviados.json"),
     contacts_path: Path = Path("tecnicos.json"),
+    channels_path: Path = Path("canais_grupos.json"),
     now: dt.datetime | None = None,
 ) -> dict:
-    """Avalia regras de 15 min (<2h) e 5 min (<15m) e envia alertas configurados."""
+    """Avalia regras de 15 min (<2h) e 5 min (<15m) e envia alertas aos canais das unidades."""
     now = now or dt.datetime.now(dt.timezone.utc)
     state: dict = _load_json(state_path, {})
     contacts: dict = _load_json(contacts_path, {})
+    raw_channels: dict = _load_json(channels_path, {})
+    channels_map: dict[str, dict] = {_normalize_group(k): v for k, v in raw_channels.items()}
 
     tg_token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
     tg_default = os.getenv("TELEGRAM_DEFAULT_CHAT_ID", "").strip()
     teams_webhook = os.getenv("TEAMS_WEBHOOK_URL", "").strip()
-    dry_run = not ((tg_token and (tg_default or contacts)) or teams_webhook)
+    dry_run = not ((tg_token and (tg_default or contacts or channels_map)) or teams_webhook)
 
     active_keys = set()
     sent_count = 0
@@ -144,9 +157,18 @@ def evaluate_and_send_alerts(
             print(f"[DRY_RUN] {num} | rem={rem_min:.1f}m | urgent={urgent} | resp={c['responsavel']}")
         else:
             if tg_token:
-                chat_id = str(contacts.get(c["responsavel"], {}).get("telegram_chat_id") or tg_default).strip()
-                if chat_id:
-                    _send_telegram(tg_token, chat_id, msg)
+                channel_info = channels_map.get(_normalize_group(c.get("grupo", "")), {})
+                channel_chat_id = str(channel_info.get("chat_id") or "").strip()
+                tech_chat_id = str(contacts.get(c["responsavel"], {}).get("telegram_chat_id") or "").strip()
+                targets = []
+                if channel_chat_id:
+                    targets.append(channel_chat_id)
+                elif tg_default:
+                    targets.append(tg_default)
+                if tech_chat_id and tech_chat_id not in targets:
+                    targets.append(tech_chat_id)
+                for target_chat_id in targets:
+                    _send_telegram(tg_token, target_chat_id, msg)
             if teams_webhook:
                 _send_teams(teams_webhook, msg)
             state[num] = {

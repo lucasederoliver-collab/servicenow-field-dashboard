@@ -1,0 +1,70 @@
+{
+  "Field - Sete Lagoas": {
+    "canal": "TKM | Sete Lagoas",
+    "chat_id": "-1005714925246"
+  },
+  "Field Fornec - Centro Médico Unimed": {
+    "canal": "TKM | Centro Médico Unimed",
+    "chat_id": "-1005893001754"
+  },
+  "Field Fornec - Barreiro": {
+    "canal": "TKM | Barreiro",
+    "chat_id": "-1005729373181"
+  },
+  "Field Fornec - CPS Betim": {
+    "canal": "TKM | CPS Betim",
+    "chat_id": "-1005960667437"
+  },
+  "Field Fornec - Contagem": {
+    "canal": "TKM | Contagem",
+    "chat_id": "-1005975639542"
+  },
+  "Field Fornec - Francisco Sales": {
+    "canal": "TKM | Francisco Sales",
+    "chat_id": "-1005774299688"
+  },
+  "Field Fornec - HU Betim": {
+    "canal": "TKM | HU Betim",
+    "chat_id": "-1005696222541"
+  },
+  "Field Fornec - HU Contorno": {
+    "canal": "TKM | HU Contorno",
+    "chat_id": "-1005853791445"
+  },
+  "Field Fornec - Inconfidentes": {
+    "canal": "TKM | Inconfidentes",
+    "chat_id": "-1005997958363"
+  },
+  "Field Fornec - Maternidade": {
+    "canal": "TKM | Maternidade",
+    "chat_id": "-1005829597587"
+  },
+  "Field Fornec - Nova Lima": {
+    "canal": "TKM | Nova Lima",
+    "chat_id": "-1005771436054"
+  },
+  "Field Fornec - Pedro I": {
+    "canal": "TKM | Pedro I",
+    "chat_id": "-1005725404099"
+  },
+  "Field Fornec - Prestador e Cooperado": {
+    "canal": "TKM | Prestador e Cooperado",
+    "chat_id": "-1006079771764"
+  },
+  "Field Fornec - Santa Efigênia": {
+    "canal": "TKM | Santa Efigênia",
+    "chat_id": "-1006024163467"
+  },
+  "Field Fornec - São Camilo": {
+    "canal": "TKM | São Camilo",
+    "chat_id": "-1005818311807"
+  },
+  "Field Fornec - Volante": {
+    "canal": "TKM | Volante",
+    "chat_id": "-1005748616557"
+  },
+  "Field Redes - Telecom": {
+    "canal": "TKM | Redes - Telecom",
+    "chat_id": "-1005924709906"
+  }
+}
