@@ -249,6 +249,14 @@ def main() -> int:
     enc_json = encrypt_payload(plain_json, dash_user, dash_pass)
     OUT_ENC.write_text(enc_json, encoding="utf-8")
     print(f"OK: {data['metadata']}")
+
+    try:
+        from alertas_servicenow import evaluate_and_send_alerts
+
+        alert_summary = evaluate_and_send_alerts(data.get("chamados", []))
+        print(f"ALERTAS: {json.dumps(alert_summary, ensure_ascii=False)}")
+    except Exception as exc:
+        print(f"AVISO_ALERTAS: {exc}", file=sys.stderr)
     return 0
 
 

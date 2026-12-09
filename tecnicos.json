@@ -1,0 +1,6 @@
+{
+  "_exemplo": "Substitua pelo nome exato do tecnico no ServiceNow e o chat_id do Telegram apos ele enviar /start ao bot",
+  "Exemplo Tecnico": {
+    "telegram_chat_id": ""
+  }
+}
