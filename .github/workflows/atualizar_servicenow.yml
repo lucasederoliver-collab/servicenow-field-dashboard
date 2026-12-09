@@ -43,8 +43,6 @@ jobs:
           SERVICENOW_PASS: ${{ secrets.SERVICENOW_PASS }}
           DASHBOARD_USER: ${{ secrets.DASHBOARD_USER }}
           DASHBOARD_PASS: ${{ secrets.DASHBOARD_PASS }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_DEFAULT_CHAT_ID: ${{ secrets.TELEGRAM_DEFAULT_CHAT_ID }}
         run: python bot_servicenow.py
 
       - name: Publicar dados atualizados
