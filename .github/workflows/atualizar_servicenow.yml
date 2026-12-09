@@ -36,13 +36,15 @@ jobs:
       - name: Instalar dependencias
         run: pip install cryptography
 
-      - name: Extrair e criptografar chamados ServiceNow
+      - name: Extrair, criptografar e avaliar alertas
         env:
           SERVICENOW_URL: https://unimedbhprd.service-now.com
           SERVICENOW_USER: ${{ secrets.SERVICENOW_USER }}
           SERVICENOW_PASS: ${{ secrets.SERVICENOW_PASS }}
           DASHBOARD_USER: ${{ secrets.DASHBOARD_USER }}
           DASHBOARD_PASS: ${{ secrets.DASHBOARD_PASS }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_DEFAULT_CHAT_ID: ${{ secrets.TELEGRAM_DEFAULT_CHAT_ID }}
         run: python bot_servicenow.py
 
       - name: Publicar dados atualizados
@@ -50,8 +52,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add dados_servicenow.enc.json
+          if [ -f alertas_enviados.json ]; then git add alertas_enviados.json; fi
           if ! git diff --cached --quiet; then
-            git commit -m "chore: atualiza chamados ServiceNow Field Service"
+            git commit -m "chore: atualiza chamados ServiceNow e estado de alertas"
             git push
           else
             echo "Sem alteracoes."
