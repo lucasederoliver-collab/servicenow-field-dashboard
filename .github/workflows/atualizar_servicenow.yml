@@ -1,0 +1,58 @@
+name: Atualizar Painel ServiceNow
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: atualizar-servicenow
+  cancel-in-progress: true
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Testar conectividade ServiceNow
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "https://unimedbhprd.service-now.com/api/now/table/task_sla?sysparm_limit=1" || true)
+          echo "HTTP_STATUS=$code"
+          if [ "$code" != "401" ] && [ "$code" != "200" ]; then
+            echo "BLOQUEADO_OU_INDISPONIVEL"
+            exit 1
+          fi
+
+      - name: Checkout repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependencias
+        run: pip install cryptography
+
+      - name: Extrair e criptografar chamados ServiceNow
+        env:
+          SERVICENOW_URL: https://unimedbhprd.service-now.com
+          SERVICENOW_USER: ${{ secrets.SERVICENOW_USER }}
+          SERVICENOW_PASS: ${{ secrets.SERVICENOW_PASS }}
+          DASHBOARD_USER: ${{ secrets.DASHBOARD_USER }}
+          DASHBOARD_PASS: ${{ secrets.DASHBOARD_PASS }}
+        run: python bot_servicenow.py
+
+      - name: Publicar dados atualizados
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dados_servicenow.enc.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: atualiza chamados ServiceNow Field Service"
+            git push
+          else
+            echo "Sem alteracoes."
+          fi
