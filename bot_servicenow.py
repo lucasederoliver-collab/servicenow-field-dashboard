@@ -89,7 +89,10 @@ def fetch_task_sla(base_url: str, username: str, password: str, group_filter: st
     base_url = base_url.rstrip("/")
     sysparm_query = (
         f"active=true^task.active=true^task.assignment_group.active=true"
-        f"^task.assignment_group.nameLIKE{group_filter}^ORDERBYDESCsys_updated_on"
+        f"^task.assignment_group.nameLIKE{group_filter}^task.assignment_group.name!=Field Redes - Telecom"
+        f"^NQactive=true^task.active=true^task.assignment_group.active=true"
+        f"^task.assignment_group.name=Suporte Funcional - Sete Lagoas"
+        f"^ORDERBYDESCsys_updated_on"
     )
     token = base64.b64encode(f"{username}:{password}".encode("utf-8")).decode("ascii")
     headers = {

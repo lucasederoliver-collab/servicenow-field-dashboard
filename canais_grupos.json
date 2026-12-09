@@ -3,6 +3,10 @@
     "canal": "TKM | Sete Lagoas",
     "chat_id": "-1005714925246"
   },
+  "Suporte Funcional - Sete Lagoas": {
+    "canal": "TKM | Sete Lagoas",
+    "chat_id": "-1005714925246"
+  },
   "Field Fornec - Centro Médico Unimed": {
     "canal": "TKM | Centro Médico Unimed",
     "chat_id": "-1005893001754"
@@ -62,9 +66,5 @@
   "Field Fornec - Volante": {
     "canal": "TKM | Volante",
     "chat_id": "-1005748616557"
-  },
-  "Field Redes - Telecom": {
-    "canal": "TKM | Redes - Telecom",
-    "chat_id": "-1005924709906"
   }
 }
